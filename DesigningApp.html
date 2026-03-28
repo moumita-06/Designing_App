@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Interior Design App - Browser Version</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+        
+        .sidebar {
+            width: 300px;
+            background: #f8f9fa;
+            padding: 30px;
+            border-right: 1px solid #dee2e6;
+        }
+        
+        .content {
+            flex: 1;
+            padding: 40px;
+        }
+        
+        .menu-item {
+            display: block;
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            color: #495057;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .menu-item:hover {
+            background: #1e3c72;
+            color: white;
+            border-color: #1e3c72;
+            transform: translateX(5px);
+        }
+        
+        .room-display {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 2px dashed #dee2e6;
+        }
+        
+        .furniture-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid #1e3c72;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .btn {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+        
+        .btn:hover {
+            background: #2a5298;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .btn-add {
+            background: #28a745;
+        }
+        
+        .btn-add:hover {
+            background: #218838;
+        }
+        
+        .btn-remove {
+            background: #dc3545;
+        }
+        
+        .btn-remove:hover {
+            background: #c82333;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #1e3c72;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #1e3c72;
+        }
+        
+        .card h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+        
+        .status-bar {
+            background: #e9ecef;
+            padding: 15px 30px;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #dee2e6;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 Interior Design Studio</h1>
+            <p>Design your dream space - No installation required!</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <h2 style="color: #1e3c72; margin-bottom: 25px;">Menu</h2>
+                
+                <a class="menu-item" onclick="showRoomDesign()">
+                    🏠 Room Design
+                </a>
+                
+                <a class="menu-item" onclick="showFurnitureCatalog()">
+                    🛋️ Furniture Catalog
+                </a>
+                
+                <a class="menu-item" onclick="addNewRoom()">
+                    ➕ Add New Room
+                </a>
+                
+                <a class="menu-item" onclick="addNewFurniture()">
+                    ➕ Add Furniture
+                </a>
+                
+                <a class="menu-item" onclick="showBudget()">
+                    💰 Budget Manager
+                </a>
+                
+                <a class="menu-item" onclick="exportDesign()">
+                    💾 Export Design
+                </a>
+                
+                <a class="menu-item" onclick="showHelp()">
+                    ❓ Help & Guide
+                </a>
+            </div>
+            
+            <div class="content" id="mainContent">
+                <h2 id="contentTitle">Welcome to Interior Design Studio</h2>
+                <p id="contentDescription">Select an option from the menu to begin designing your space!</p>
+                
+                <div id="contentArea">
+                    <!-- Dynamic content will load here -->
+                    <div style="text-align: center; padding: 60px 20px;">
+                        <div style="font-size: 5em; margin-bottom: 20px;">🎨</div>
+                        <h3 style="color: #1e3c72; margin-bottom: 15px;">Get Started</h3>
+                        <p>Click any menu item to start designing your dream interior!</p>
+                        <p style="margin-top: 30px; color: #6c757d;">
+                            <strong>Features:</strong> Room Design • Furniture Catalog • Budget Management • Export
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="status-bar">
+            <div>
+                <strong>Current Room:</strong> 
+                <span id="currentRoom">Master Bedroom</span>
+            </div>
+            <div>
+                <strong>Budget:</strong> 
+                <span id="currentBudget">$4,500</span>
+            </div>
+            <div>
+                <strong>Items:</strong> 
+                <span id="itemCount">3</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Modal -->
+    <div class="modal" id="roomModal">
+        <div class="modal-content">
+            <h2 style="color: #1e3c72; margin-bottom: 25px;">➕ Add New Room</h2>
+            
+            <div class="form-group">
+                <label>Room Name</label>
+                <input type="text" id="roomName" placeholder="e.g., Master Bedroom" value="Master Bedroom">
+            </div>
+            
+            <div class="form-group">
+                <label>Room Type</label>
+                <select id="roomType">
+                    <option>Bedroom</option>
+                    <option>Living Room</option>
+                    <option>Kitchen</option>
+                    <option>Bathroom</option>
+                    <option>Office</option>
+                    <option>Dining Room</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Width (meters)</label>
+                <input type="number" id="roomWidth" value="10" min="1" max="50">
+            </div>
+            
+            <div class="form-group">
+                <label>Length (meters)</label>
+                <input type="number" id="roomLength" value="12" min="1" max="50">
+            </div>
+            
+            <div class="form-group">
+                <label>Budget ($)</label>
+                <input type="number" id="roomBudget" value="5000" min="100" max="100000">
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <button class="btn btn-add" onclick="saveRoom()">Save Room</button>
+                <button class="btn" onclick="closeModal('roomModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Furniture Modal -->
+    <div class="modal" id="furnitureModal">
+        <div class="modal-content">
+            <h2 style="color: #1e3c72; margin-bottom: 25px;">🛋️ Add Furniture</h2>
+            
+            <div class="form-group">
+                <label>Furniture Name</label>
+                <input type="text" id="furnitureName" placeholder="e.g., Queen Bed" value="Queen Bed">
+            </div>
+            
+            <div class="form-group">
+                <label>Furniture Type</label>
+                <select id="furnitureType">
+                    <option>Bed</option>
+                    <option>Sofa</option>
+                    <option>Table</option>
+                    <option>Chair</option>
+                    <option>Cabinet</option>
+                    <option>Lamp</option>
+                    <option>Shelf</option>
+                    <option>Desk</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Color</label>
+                <select id="furnitureColor">
+                    <option>White</option>
+                    <option>Black</option>
+                    <option>Brown</option>
+                    <option>Gray</option>
+                    <option>Beige</option>
+                    <option>Blue</option>
+                    <option>Green</option>
+                    <option>Red</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Price ($)</label>
+                <input type="number" id="furniturePrice" value="799.99" min="0" max="10000" step="0.01">
+            </div>
+            
+            <div class="form-group">
+                <label>Position X (0-10)</label>
+                <input type="range" id="furnitureX" min="0" max="10" value="5" step="0.5">
+                <span id="xValue">5.0</span>
+            </div>
+            
+            <div class="form-group">
+                <label>Position Y (0-12)</label>
+                <input type="range" id="furnitureY" min="0" max="12" value="6" step="0.5">
+                <span id="yValue">6.0</span>
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <button class="btn btn-add" onclick="saveFurniture()">Add Furniture</button>
+                <button class="btn" onclick="closeModal('furnitureModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budget Modal -->
+    <div class="modal" id="budgetModal">
+        <div class="modal-content">
+            <h2 style="color: #1e3c72; margin-bottom: 25px;">💰 Budget Manager</h2>
+            
+            <div style="text-align: center; margin: 30px 0;">
+                <div style="font-size: 3em; margin-bottom: 20px;">💵</div>
+                <h3>Current Budget: $<span id="budgetAmount">5000</span></h3>
+                <p>Spent: $<span id="spentAmount">2399.97</span></p>
+                <p>Remaining: $<span id="remainingAmount">2600.03</span></p>
+            </div>
+            
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span>Budget Usage</span>
+                    <span id="budgetPercentage">48%</span>
+                </div>
+                <div style="height: 20px; background: #dee2e6; border-radius: 10px; overflow: hidden;">
+                    <div id="budgetBar" style="height: 100%; background: #28a745; width: 48%;"></div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Adjust Budget</label>
+                <input type="number" id="newBudget" value="5000" min="100" max="100000">
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <button class="btn" onclick="updateBudget()">Update Budget</button>
+                <button class="btn" onclick="closeModal('budgetModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal" id="helpModal">
+        <div class="modal-content">
+            <h2 style="color: #1e3c72; margin-bottom: 25px;">❓ Help & Guide</h2>
+            
+            <div style="margin-bottom: 25px;">
+                <h3 style="color: #495057; margin-bottom: 10px;">How to Use This App</h3>
+                <p>1. <strong>Add a Room:</strong> Click "Add New Room" to create your first room</p>
+                <p>2. <strong>Add Furniture:</strong> Browse catalog or add custom furniture</p>
+                <p>3. <strong>Arrange:</strong> Use position sliders to arrange items</p>
+                <p>4. <strong>Manage Budget:</strong> Track your spending in Budget Manager</p>
+                <p>5. <strong>Export:</strong> Save your design as a text file</p>
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <h3 style="color: #495057; margin-bottom: 10px;">Features</h3>
+                <ul style="padding-left: 20px;">
+                    <li>Multiple room types</li>
+                    <li>Furniture catalog with prices</li>
+                    <li>Real-time budget tracking</li>
+                    <li>Position and rotation controls</li>
+                    <li>Export to text file</li>
+                </ul>
+            </div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 30px;">
+                <button class="btn" onclick="closeModal('helpModal')">Close Help</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data
+        let rooms = [
+            {
+                name: "Master Bedroom",
+                type: "Bedroom",
+                width: 10,
+                length: 12,
+                budget: 5000,
+                furniture: []
+            }
+        ];
+        
+        let furnitureCatalog = [
+            { name: "Queen Bed", type: "Bed", color: "White", price: 799.99 },
+            { name: "King Bed", type: "Bed", color: "Dark Brown", price: 1199.99 },
+            { name: "L-Shaped Sofa", type: "Sofa", color: "Gray", price: 1499.99 },
+            { name: "Coffee Table", type: "Table", color: "Glass", price: 299.99 },
+            { name: "Office Chair", type: "Chair", color: "Black", price: 199.99 },
+            { name: "Bookshelf", type: "Cabinet", color: "Walnut", price: 399.99 },
+            { name: "Floor Lamp", type: "Lamp", color: "Silver", price: 89.99 }
+        ];
+        
+        let currentRoomIndex = 0;
+        let totalSpent = 2399.97; // Starting with some spent amount
+        
+        // Initialize with some furniture
+        rooms[0].furniture = [
+            { name: "Queen Bed", type: "Bed", color: "White", price: 799.99, x: 3, y: 6 },
+            { name: "Nightstand", type: "Table", color: "Brown", price: 199.99, x: 2, y: 6 },
+            { name: "Wardrobe", type: "Cabinet", color: "White", price: 799.99, x: 8, y: 6 },
+            { name: "Desk", type: "Desk", color: "Black", price: 599.99, x: 5, y: 3 }
+        ];
+        
+        function showRoomDesign() {
+            const room = rooms[currentRoomIndex];
+            document.getElementById('contentTitle').textContent = `🏠 ${room.name} Design`;
+            document.getElementById('contentDescription').textContent = `Design your ${room.type.toLowerCase()} - ${room.width}m × ${room.length}m`;
+            
+            let html = `<div class="room-display">
+                <h3 style="color: #1e3c72; margin-bottom: 20px;">Room Layout</h3>
+                <div style="position: relative; height: 400px; background: #e9ecef; border-radius: 10px; margin-bottom: 30px;">
+                    <!-- Room grid -->
+                    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; padding: 20px;">
+                        ${generateRoomGrid()}
+                    </div>
+                </div>
+                
+                <h3 style="color: #1e3c72; margin-bottom: 20px;">Furniture in Room</h3>`;
+            
+            if (room.furniture.length === 0) {
+                html += `<p style="text-align: center; padding: 40px; color: #6c757d;">No furniture in this room yet. Add some!</p>`;
+            } else {
+                room.furniture.forEach((item, index) => {
+                    html += `<div class="furniture-item">
+                        <div>
+                            <strong>${item.name}</strong><br>
+                            <small>Type: ${item.type} | Color: ${item.color} | Position: (${item.x}, ${item.y})</small>
+                        </div>
+                        <div>
+                            <strong>$${item.price.toFixed(2)}</strong><br>
+                            <button class="btn btn-remove" style="padding: 5px 10px; font-size: 0.9em;" onclick="removeFurniture(${index})">Remove</button>
+                        </div>
+                    </div>`;
+                });
+            }
+            
+            html += `<div style="margin-top: 30px;">
+                <button class="btn btn-add" onclick="addNewFurniture()">➕ Add Furniture</button>
+                <button class="btn" onclick="rooms[currentRoomIndex].furniture = []; showRoomDesign();" style="margin-left: 10px;">Clear All</button>
+            </div>`;
+            
+            html += `</div>`;
+            document.getElementById('contentArea').innerHTML = html;
+        }
+        
+        function generateRoomGrid() {
+            const room = rooms[currentRoomIndex];
+            let gridHTML = '';
+            
+            // Draw furniture positions
+            room.furniture.forEach(item => {
+                const xPercent = (item.x / room.width) * 100;
+                const yPercent = (item.y / room.length) * 100;
+                
+                gridHTML += `<div style="position: absolute; 
+                    left: ${xPercent}%; 
+                    top: ${yPercent}%;
+                    transform: translate(-50%, -50%);
+                    width: 40px; 
+                    height: 40px; 
+                    background: #1e3c72; 
+                    border-radius: 50%;
+                    border: 3px solid white;
+                    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: white;
+                    font-size: 1.5em;">
+                    ${getFurnitureIcon(item.type)}
+                </div>`;
+            });
+            
+            return gridHTML;
+        }
+        
+        function getFurnitureIcon(type) {
+            const icons = {
+                'Bed': '🛏️',
+                'Sofa': '🛋️',
+                'Table': '🪑',
+                'Chair': '💺',
+                'Cabinet': '🗄️',
+                'Lamp': '💡',
+                'Shelf': '📚',
+                'Desk': '💻'
+            };
+            return icons[type] || '📦';
+        }
+        
+        function showFurnitureCatalog() {
+            document.getElementById('contentTitle').textContent = '🛋️ Furniture Catalog';
+            document.getElementById('contentDescription').textContent = 'Browse and add furniture to your room';
+            
+            let html = `<div class="grid">`;
+            
+            furnitureCatalog.forEach((item, index) => {
+                html += `<div class="card">
+                    <div style="font-size: 2.5em; margin-bottom: 15px; text-align: center;">${getFurnitureIcon(item.type)}</div>
+                    <h3>${item.name}</h3>
+                    <p><strong>Type:</strong> ${item.type}</p>
+                    <p><strong>Color:</strong> ${item.color}</p>
+                    <p><strong>Price:</strong> $${item.price.toFixed(2)}</p>
+                    <button class="btn btn-add" style="width: 100%; margin-top: 15px;" onclick="addFromCatalog(${index})">Add to Room</button>
+                </div>`;
+            });
+            
+            html += `</div>
+            <div style="margin-top: 30px; text-align: center;">
+                <button class="btn" onclick="addNewFurniture()">➕ Add Custom Furniture</button>
+            </div>`;
+            
+            document.getElementById('contentArea').innerHTML = html;
+        }
+        
+        function addFromCatalog(index) {
+            const item = furnitureCatalog[index];
+            const room = rooms[currentRoomIndex];
+            
+            // Check budget
+            if (totalSpent + item.price > room.budget) {
+                alert(`❌ Cannot add ${item.name}. Budget exceeded!\nAvailable: $${(room.budget - totalSpent).toFixed(2)}\nNeeded: $${item.price.toFixed(2)}`);
+                return;
+            }
+            
+            // Add to room
+            const newFurniture = {
+                ...item,
+                x: Math.random() * room.width,
+                y: Math.random() * room.length
+            };
+            room.furniture.push(newFurniture);
+            totalSpent += item.price;
+            
+            updateStatus();
+            showRoomDesign();
+            
+            alert(`✅ Added ${item.name} to ${room.name}`);
+        }
+        
+        function addNewRoom() {
+            document.getElementById('roomName').value = 'New Room';
+            document.getElementById('roomType').value = 'Bedroom';
+            document.getElementById('roomWidth').value = '10';
+            document.getElementById('roomLength').value = '12';
+            document.getElementById('roomBudget').value = '5000';
+            openModal('roomModal');
+        }
+        
+        function saveRoom() {
+            const name = document.getElementById('roomName').value;
+            const type = document.getElementById('roomType').value;
+            const width = parseFloat(document.getElementById('roomWidth').value);
+            const length = parseFloat(document.getElementById('roomLength').value);
+            const budget = parseFloat(document.getElementById('roomBudget').value);
+            
+            const newRoom = {
+                name: name,
+                type: type,
+                width: width,
+                length: length,
+                budget: budget,
+                furniture: []
+            };
+            
+            rooms.push(newRoom);
+            currentRoomIndex = rooms.length - 1;
+            closeModal('roomModal');
+            
+            updateStatus();
+            showRoomDesign();
+            
+            alert(`✅ Room "${name}" created successfully!`);
+        }
+        
+        function addNewFurniture() {
+            document.getElementById('furnitureName').value = 'New Furniture';
+            document.getElementById('furnitureType').value = 'Table';
+            document.getElementById('furnitureColor').value = 'White';
+            document.getElementById('furniturePrice').value = '299.99';
+            document.getElementById('furnitureX').value = '5';
+            document.getElementById('xValue').textContent = '5.0';
+            document.getElementById('furnitureY').value = '6';
+            document.getElementById('yValue').textContent = '6.0';
+            openModal('furnitureModal');
+        }
+        
+        function saveFurniture() {
+            const name = document.getElementById('furnitureName').value;
+            const type = document.getElementById('furnitureType').value;
+            const color = document.getElementById('furnitureColor').value;
+            const price = parseFloat(document.getElementById('furniturePrice').value);
+            const x = parseFloat(document.getElementById('furnitureX').value);
+            const y = parseFloat(document.getElementById('furnitureY').value);
+            
+            const room = rooms[currentRoomIndex];
+            
+            // Check budget
+            if (totalSpent + price > room.budget) {
+                alert(`❌ Cannot add ${name}. Budget exceeded!\nAvailable: $${(room.budget - totalSpent).toFixed(2)}\nNeeded: $${price.toFixed(2)}`);
+                return;
+            }
+            
+            const newFurniture = {
+                name: name,
+                type: type,
+                color: color,
+                price: price,
+                x: x,
+                y: y
+            };
+            
+            room.furniture.push(newFurniture);
+            totalSpent += price;
+            
+            closeModal('furnitureModal');
+            updateStatus();
+            showRoomDesign();
+            
+            alert(`✅ Added "${name}" to ${room.name}`);
+        }
+        
+        function removeFurniture(index) {
+            const room = rooms[currentRoomIndex];
+            const furniture = room.furniture[index];
+            
+            if (confirm(`Remove ${furniture.name} from ${room.name}?`)) {
+                totalSpent -= furniture.price;
+                room.furniture.splice(index, 1);
+                updateStatus();
+                showRoomDesign();
+                alert(`🗑️ Removed ${furniture.name}`);
+            }
+        }
+        
+        function showBudget() {
+            const room = rooms[currentRoomIndex];
+            const spent = room.furniture.reduce((sum, item) => sum + item.price, 0);
+            const remaining = room.budget - spent;
+            const percentage = (spent / room.budget) * 100;
+            
+            document.getElementById('budgetAmount').textContent = room.budget.toFixed(2);
+            document.getElementById('spentAmount').textContent = spent.toFixed(2);
+            document.getElementById('remainingAmount').textContent = remaining.toFixed(2);
+            document.getElementById('budgetPercentage').textContent = percentage.toFixed(1) + '%';
+            document.getElementById('budgetBar').style.width = percentage + '%';
+            document.getElementById('newBudget').value = room.budget;
+            
+            // Update bar color based on percentage
+            const bar = document.getElementById('budgetBar');
+            if (percentage > 90) bar.style.background = '#dc3545';
+            else if (percentage > 75) bar.style.background = '#ffc107';
+            else bar.style.background = '#28a745';
+            
+            openModal('budgetModal');
+        }
+        
+        function updateBudget() {
+            const newBudget = parseFloat(document.getElementById('newBudget').value);
+            rooms[currentRoomIndex].budget = newBudget;
+            closeModal('budgetModal');
+            updateStatus();
+            alert(`✅ Budget updated to $${newBudget.toFixed(2)}`);
+        }
+        
+        function exportDesign() {
+            const room = rooms[currentRoomIndex];
+            let content = `INTERIOR DESIGN PROJECT EXPORT\n`;
+            content += `Exported: ${new Date().toLocaleString()}\n`;
+            content += `========================================\n\n`;
+            content += `ROOM: ${room.name}\n`;
+            content += `Type: ${room.type}\n`;
+            content += `Size: ${room.width}m × ${room.length}m\n`;
+            content += `Budget: $${room.budget.toFixed(2)}\n`;
+            content += `Furniture Count: ${room.furniture.length}\n\n`;
+            content += `FURNITURE LIST:\n`;
+            content += `----------------------------------------\n`;
+            
+            room.furniture.forEach((item, index) => {
+                content += `${index + 1}. ${item.name}\n`;
+                content += `   Type: ${item.type}\n`;
+                content += `   Color: ${item.color}\n`;
+                content += `   Price: $${item.price.toFixed(2)}\n`;
+                content += `   Position: (${item.x}, ${item.y})\n\n`;
+            });
+            
+            const totalCost = room.furniture.reduce((sum, item) => sum + item.price, 0);
+            content += `\nTOTAL COST: $${totalCost.toFixed(2)}\n`;
+            content += `REMAINING BUDGET: $${(room.budget - totalCost).toFixed(2)}\n`;
+            
+            // Create and download file
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${room.name.replace(/\s+/g, '_')}_Design_${new Date().toISOString().slice(0,10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert(`✅ Design exported as "${a.download}"`);
+        }
+        
+        function showHelp() {
+            openModal('helpModal');
+        }
+        
+        function updateStatus() {
+            const room = rooms[currentRoomIndex];
+            const spent = room.furniture.reduce((sum, item) => sum + item.price, 0);
+            
+            document.getElementById('currentRoom').textContent = room.name;
+            document.getElementById('currentBudget').textContent = `$${room.budget.toFixed(2)}`;
+            document.getElementById('itemCount').textContent = room.furniture.length;
+        }
+        
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Event listeners for sliders
+        document.getElementById('furnitureX').addEventListener('input', function() {
+            document.getElementById('xValue').textContent = this.value;
+        });
+        
+        document.getElementById('furnitureY').addEventListener('input', function() {
+            document.getElementById('yValue').textContent = this.value;
+        });
+        
+        // Initialize
+        updateStatus();
+        
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
